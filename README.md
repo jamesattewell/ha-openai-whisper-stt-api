@@ -180,6 +180,23 @@ These are the parameters that you can configure:
 
   **Note**: transcription APIs limit the prompt size (`whisper-1` accepts about 224 tokens, the `gpt-4o-*` models 1024), so keep the generated list focused on the words you actually speak.
 
+- `drop_prompt_echo`: (Optional) Treat a transcript that only reads the prompt back as no speech. Default: off. Offered only for providers that support a prompt.
+
+  Some models answer a recording without clear speech with the prompt itself, so Assist receives your list of names as if you had said it. With this option on, such a transcript gives an empty, successful result, the same as silence.
+
+  The rule:
+
+  1. The prompt and the transcript are split at commas (including `，` and `、`), semicolons, colons and line breaks. Case, spacing and other punctuation are ignored, as is a "the" at the start of the transcript.
+  2. With fewer than three items on either side, it is not an echo.
+  3. It is an echo when three items in a row match three items in a row from the prompt, **and** the transcript starts with an item from the prompt.
+
+  Its limits:
+
+  - It needs a prompt that is a list, such as `{{ assist_entity_names }}`.
+  - It misses some echoes. With `Office, Study, Upstairs` in the prompt, `Office, Study, and Upstairs.` is kept, and so is an echo that does not start with a complete name from the prompt.
+  - It can drop a real command. With `Bedroom, Dining Room, Garage` in the prompt, `Bedroom, dining room, garage, off.` is dropped, while `Turn off the bedroom, dining room, garage` is kept.
+  - It only sees echoes. It cannot recognize a made-up sentence.
+
 - `streaming_upload`: (Optional) **Stream the audio to the provider while it is still being recorded** instead of uploading it after the recording completes. Default: on. See [Streaming uploads](#streaming-uploads-).
 Valid blank transcriptions always return an empty successful STT result: no speech was detected, so this is not a transcription failure. Home Assistant's Assist pipeline reports it as `stt-no-text-recognized`, which compatible voice satellites handle without an error tone after silence or a false wake-word activation. Behavior depends on the satellite firmware. Operational failures such as HTTP errors, timeouts, and malformed responses still return `ERROR`.
 
