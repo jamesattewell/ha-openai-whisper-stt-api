@@ -795,7 +795,7 @@ async def test_options_flow_custom_provider(hass: Any) -> None:
 
 
 async def test_options_flow_restricted_provider(hass: Any) -> None:
-    """MiMo entries only offer the model."""
+    """MiMo entries offer the model and detect_language."""
     entry = MockConfigEntry(
         domain=DOMAIN,
         version=2,
