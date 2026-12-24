@@ -34,6 +34,7 @@ from homeassistant.helpers.template import Template, TemplateError, is_template_
 
 from .const import (
     CONF_BASE_URL,
+    CONF_DETECT_LANGUAGE,
     CONF_FILE_FIELD,
     CONF_PROMPT,
     CONF_PROVIDER_TYPE,
@@ -43,6 +44,7 @@ from .const import (
     CONFIG_VERSION,
     DEFAULT_CUSTOM_MODEL,
     DEFAULT_CUSTOM_NAME,
+    DEFAULT_DETECT_LANGUAGE,
     DEFAULT_PROMPT,
     DEFAULT_STREAMING,
     DEFAULT_TEMPERATURE,
@@ -270,6 +272,13 @@ def _options_schema(
                 default=values.get(CONF_STREAMING, DEFAULT_STREAMING),
             )
         ] = BooleanSelector()
+    if not provider.requires_language:
+        schema[
+            vol.Optional(
+                CONF_DETECT_LANGUAGE,
+                default=values.get(CONF_DETECT_LANGUAGE, DEFAULT_DETECT_LANGUAGE),
+            )
+        ] = BooleanSelector()
     return vol.Schema(schema)
 
 
@@ -298,6 +307,10 @@ def _entry_options(
         options[CONF_PROMPT] = user_input.get(CONF_PROMPT, DEFAULT_PROMPT)
     if provider.supports_streaming:
         options[CONF_STREAMING] = user_input.get(CONF_STREAMING, DEFAULT_STREAMING)
+    if not provider.requires_language:
+        options[CONF_DETECT_LANGUAGE] = user_input.get(
+            CONF_DETECT_LANGUAGE, DEFAULT_DETECT_LANGUAGE
+        )
     return options
 
 
@@ -584,6 +597,9 @@ class ConfigFlow(ConfigFlow, domain=DOMAIN):
                 ),
                 CONF_PROMPT: entry.options.get(CONF_PROMPT, DEFAULT_PROMPT),
                 CONF_STREAMING: entry.options.get(CONF_STREAMING, DEFAULT_STREAMING),
+                CONF_DETECT_LANGUAGE: entry.options.get(
+                    CONF_DETECT_LANGUAGE, DEFAULT_DETECT_LANGUAGE
+                ),
             }
         # Preserve all submitted fields after validation errors, not just the prompt.
         suggested = saved_values | (user_input or {})
