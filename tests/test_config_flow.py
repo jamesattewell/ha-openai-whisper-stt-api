@@ -21,6 +21,7 @@ from custom_components.openai_whisper_cloud.config_flow import (
 )
 from custom_components.openai_whisper_cloud.const import (
     CONF_BASE_URL,
+    CONF_DROP_PROMPT_ECHO,
     CONF_FILE_FIELD,
     CONF_PROMPT,
     CONF_PROVIDER_TYPE,
@@ -306,6 +307,7 @@ async def test_user_step_selects_builtin(hass: Any) -> None:
         "model",
         "temperature",
         "prompt",
+        "drop_prompt_echo",
         "streaming_upload",
     }
 
@@ -374,6 +376,7 @@ async def test_whisper_step_success(hass: Any) -> None:
         CONF_MODEL: "whisper-1",
         CONF_TEMPERATURE: 0.4,
         CONF_PROMPT: VALID_TEMPLATE,
+        CONF_DROP_PROMPT_ECHO: False,
         CONF_STREAMING: False,
     }
     mock_validate.assert_awaited_once()
@@ -491,6 +494,7 @@ async def test_custom_step_success(hass: Any) -> None:
         CONF_MODEL: "whisper-1",
         CONF_TEMPERATURE: DEFAULT_TEMPERATURE,
         CONF_PROMPT: "hello",
+        CONF_DROP_PROMPT_ECHO: False,
         CONF_STREAMING: DEFAULT_STREAMING,
     }
 
@@ -637,6 +641,7 @@ async def test_reconfigure_builtin_success(hass: Any) -> None:
         CONF_MODEL: "whisper-1",
         CONF_TEMPERATURE: 0.5,
         CONF_PROMPT: "new prompt",
+        CONF_DROP_PROMPT_ECHO: False,
         CONF_STREAMING: False,
     }
 
@@ -715,6 +720,7 @@ async def test_options_flow_updates_options(hass: Any) -> None:
         "model",
         "temperature",
         "prompt",
+        "drop_prompt_echo",
         "streaming_upload",
     }
     result = await hass.config_entries.options.async_configure(
@@ -731,6 +737,7 @@ async def test_options_flow_updates_options(hass: Any) -> None:
         CONF_MODEL: "gpt-4o-mini-transcribe",
         CONF_TEMPERATURE: 0.3,
         CONF_PROMPT: VALID_TEMPLATE,
+        CONF_DROP_PROMPT_ECHO: False,
         CONF_STREAMING: False,
     }
 
@@ -771,6 +778,7 @@ async def test_options_flow_custom_provider(hass: Any) -> None:
         "model",
         "temperature",
         "prompt",
+        "drop_prompt_echo",
         "streaming_upload",
     }
     result = await hass.config_entries.options.async_configure(
