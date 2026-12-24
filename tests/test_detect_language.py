@@ -94,6 +94,11 @@ async def test_language_field(
 
     assert result.result is SpeechResultState.SUCCESS
     assert server.requests[0]["fields"].get(field) == (None if detect else sent)
+    # Home Assistant is offered the same languages either way.
+    assert (
+        test_entity.supported_languages
+        == get_provider("openai").get_model(model).languages
+    )
 
 
 @pytest.mark.parametrize("detect", [True, False])
