@@ -21,6 +21,7 @@ from custom_components.openai_whisper_cloud.config_flow import (
 )
 from custom_components.openai_whisper_cloud.const import (
     CONF_BASE_URL,
+    CONF_DETECT_LANGUAGE,
     CONF_FILE_FIELD,
     CONF_PROMPT,
     CONF_PROVIDER_TYPE,
@@ -307,6 +308,7 @@ async def test_user_step_selects_builtin(hass: Any) -> None:
         "temperature",
         "prompt",
         "streaming_upload",
+        "detect_language",
     }
 
 
@@ -337,7 +339,7 @@ async def test_builtin_schema_hides_unsupported_options(hass: Any) -> None:
     }
     assert schema_fields(
         {"data_schema": _builtin_schema(get_provider("xiaomimimo"), True)}
-    ) == {"name", "api_key", "model"}
+    ) == {"name", "api_key", "model", "detect_language"}
 
 
 async def test_whisper_step_success(hass: Any) -> None:
@@ -375,6 +377,7 @@ async def test_whisper_step_success(hass: Any) -> None:
         CONF_TEMPERATURE: 0.4,
         CONF_PROMPT: VALID_TEMPLATE,
         CONF_STREAMING: False,
+        CONF_DETECT_LANGUAGE: False,
     }
     mock_validate.assert_awaited_once()
 
@@ -492,6 +495,7 @@ async def test_custom_step_success(hass: Any) -> None:
         CONF_TEMPERATURE: DEFAULT_TEMPERATURE,
         CONF_PROMPT: "hello",
         CONF_STREAMING: DEFAULT_STREAMING,
+        CONF_DETECT_LANGUAGE: False,
     }
 
 
@@ -638,6 +642,7 @@ async def test_reconfigure_builtin_success(hass: Any) -> None:
         CONF_TEMPERATURE: 0.5,
         CONF_PROMPT: "new prompt",
         CONF_STREAMING: False,
+        CONF_DETECT_LANGUAGE: False,
     }
 
 
@@ -716,6 +721,7 @@ async def test_options_flow_updates_options(hass: Any) -> None:
         "temperature",
         "prompt",
         "streaming_upload",
+        "detect_language",
     }
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
@@ -732,6 +738,7 @@ async def test_options_flow_updates_options(hass: Any) -> None:
         CONF_TEMPERATURE: 0.3,
         CONF_PROMPT: VALID_TEMPLATE,
         CONF_STREAMING: False,
+        CONF_DETECT_LANGUAGE: False,
     }
 
 
@@ -772,6 +779,7 @@ async def test_options_flow_custom_provider(hass: Any) -> None:
         "temperature",
         "prompt",
         "streaming_upload",
+        "detect_language",
     }
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
@@ -797,12 +805,15 @@ async def test_options_flow_restricted_provider(hass: Any) -> None:
     )
     entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert schema_fields(result) == {"model"}
+    assert schema_fields(result) == {"model", "detect_language"}
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"model": "mimo-v2.5-asr"}
     )
     assert result["type"] == FlowResultType.CREATE_ENTRY
-    assert entry.options == {CONF_MODEL: "mimo-v2.5-asr"}
+    assert entry.options == {
+        CONF_MODEL: "mimo-v2.5-asr",
+        CONF_DETECT_LANGUAGE: False,
+    }
 
 
 async def test_options_flow_cohere_provider(hass: Any) -> None:

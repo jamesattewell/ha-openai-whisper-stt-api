@@ -143,6 +143,9 @@ These are the parameters that you can configure:
 
 - `api_key`: Required by built-in providers; optional for custom endpoints
 - `model`: (Required) Check your source API
+- `detect_language`: (Optional) Do not send the language to the provider, so the model detects it itself. Default: off. The languages offered in Home Assistant do not change. Not offered for providers that require a language (Cohere).
+  <br>Why you might want it: some models only recognize that audio contains no speech when they are allowed to detect the language. With a language forced on them, they can return text for silence or noise.
+  <br>The trade-off: a real command may occasionally come back empty, and a model can pick the wrong language. A server that ignores the language field behaves the same with the option on or off.
 - `temperature`: (Optional) Sampling temperature between 0 and 1. Default `0`. Not offered for providers that do not support it (e.g. Xiaomi MiMo).
 - `prompt`: (Optional) Can be used to **improve speech recognition** of words or even names. Default `""`
   <br>You have to provide a list of words or names separated by a comma `, `
