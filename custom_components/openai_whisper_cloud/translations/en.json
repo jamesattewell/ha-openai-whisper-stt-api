@@ -16,12 +16,14 @@
                     "model": "Model",
                     "temperature": "Temperature",
                     "prompt": "Prompt (Optional)",
+                    "drop_prompt_echo": "Drop transcripts that read the prompt back",
                     "streaming_upload": "Stream audio while it is recorded (lower latency)",
                     "detect_language": "Detect the language automatically"
                 },
                 "data_description": {
                     "api_key": "API key for the selected provider.",
                     "prompt": "Prompt can be used to improve speech recognition of words or even names.\nYou have to provide a list of words or names separated by a comma \", \".\nExample: `open, close, Chat GPT-3, DALL·E`.\nIt can also contain Home Assistant templates that are rendered before each transcription, so the list can stay in sync with your home automatically, e.g. `'{{ states(''sensor.room_names'') }}, {{ states(''sensor.entity_names'') }}'`.\nUse `'{{ assist_entity_names }}'` to list the names and aliases of every entity exposed to Assist.",
+                    "drop_prompt_echo": "Some models read the prompt back when a recording has no clear speech. With this on, such a transcript counts as no speech: one that starts with a name from the prompt and has three names in a row in the same order as in the prompt. This needs a prompt that is a list. It misses some echoes, it also drops a real command that looks like this, and it does not catch made-up sentences.",
                     "streaming_upload": "Upload the audio to the provider while it is still being recorded instead of after the recording completes. If the provider does not accept streamed uploads, the integration automatically falls back to a buffered upload and remembers not to try again.",
                     "detect_language": "Do not send the language set in Home Assistant, so the model detects the language itself. The languages you can choose in Home Assistant do not change. With some models, silence and noise then come back as no speech instead of made-up text, but a real command may sometimes come back empty."
                 }
@@ -35,6 +37,7 @@
                     "model": "Model",
                     "temperature": "Temperature",
                     "prompt": "Prompt (Optional)",
+                    "drop_prompt_echo": "Drop transcripts that read the prompt back",
                     "file_field": "Audio file field name",
                     "streaming_upload": "Stream audio while it is recorded (lower latency)",
                     "detect_language": "Detect the language automatically"
@@ -44,6 +47,7 @@
                     "api_key": "Leave empty if your server does not require an API key.",
                     "model": "Model name accepted by your server (e.g. `whisper-1`, `Systran/faster-whisper-large-v3`).",
                     "prompt": "Prompt can be used to improve speech recognition of words or even names.\nYou have to provide a list of words or names separated by a comma \", \".\nExample: `open, close, Chat GPT-3, DALL·E`.\nIt can also contain Home Assistant templates that are rendered before each transcription, so the list can stay in sync with your home automatically, e.g. `'{{ states(''sensor.room_names'') }}, {{ states(''sensor.entity_names'') }}'`.\nUse `'{{ assist_entity_names }}'` to list the names and aliases of every entity exposed to Assist.",
+                    "drop_prompt_echo": "Some models read the prompt back when a recording has no clear speech. With this on, such a transcript counts as no speech: one that starts with a name from the prompt and has three names in a row in the same order as in the prompt. This needs a prompt that is a list. It misses some echoes, it also drops a real command that looks like this, and it does not catch made-up sentences.",
                     "file_field": "Multipart field used to upload the audio. Most OpenAI-compatible servers use `file`; whisper-asr-webservice needs `audio_file`. If unsure, keep `file`: the integration detects and retries automatically on a 422 response.",
                     "streaming_upload": "Upload the audio to the provider while it is still being recorded instead of after the recording completes. If the provider does not accept streamed uploads, the integration automatically falls back to a buffered upload and remembers not to try again.",
                     "detect_language": "Do not send the language set in Home Assistant, so the model detects the language itself. The languages you can choose in Home Assistant do not change. With some models, silence and noise then come back as no speech instead of made-up text, but a real command may sometimes come back empty."
@@ -58,6 +62,7 @@
                     "model": "Model",
                     "temperature": "Temperature",
                     "prompt": "Prompt (Optional)",
+                    "drop_prompt_echo": "Drop transcripts that read the prompt back",
                     "file_field": "Audio file field name",
                     "streaming_upload": "Stream audio while it is recorded (lower latency)",
                     "detect_language": "Detect the language automatically"
@@ -66,6 +71,7 @@
                     "url": "Your server URL. A URL without a path gets the standard endpoint appended (`https://host` and `https://host/v1` both become `https://host/v1/audio/transcriptions`); any URL that already includes a path is used as-is, e.g. `http://host:8000/asr` (whisper-asr-webservice).",
                     "api_key": "Leave blank to keep the current API key.",
                     "prompt": "Prompt can be used to improve speech recognition of words or even names.\nYou have to provide a list of words or names separated by a comma \", \".\nExample: `open, close, Chat GPT-3, DALL·E`.\nIt can also contain Home Assistant templates that are rendered before each transcription, so the list can stay in sync with your home automatically, e.g. `'{{ states(''sensor.room_names'') }}, {{ states(''sensor.entity_names'') }}'`.\nUse `'{{ assist_entity_names }}'` to list the names and aliases of every entity exposed to Assist.",
+                    "drop_prompt_echo": "Some models read the prompt back when a recording has no clear speech. With this on, such a transcript counts as no speech: one that starts with a name from the prompt and has three names in a row in the same order as in the prompt. This needs a prompt that is a list. It misses some echoes, it also drops a real command that looks like this, and it does not catch made-up sentences.",
                     "file_field": "Multipart field used to upload the audio. Most OpenAI-compatible servers use `file`; whisper-asr-webservice needs `audio_file`. If unsure, keep `file`: the integration detects and retries automatically on a 422 response.",
                     "streaming_upload": "Upload the audio to the provider while it is still being recorded instead of after the recording completes. If the provider does not accept streamed uploads, the integration automatically falls back to a buffered upload and remembers not to try again.",
                     "detect_language": "Do not send the language set in Home Assistant, so the model detects the language itself. The languages you can choose in Home Assistant do not change. With some models, silence and noise then come back as no speech instead of made-up text, but a real command may sometimes come back empty."
@@ -93,11 +99,13 @@
                     "model": "Model",
                     "temperature": "Temperature",
                     "prompt": "Prompt (Optional)",
+                    "drop_prompt_echo": "Drop transcripts that read the prompt back",
                     "streaming_upload": "Stream audio while it is recorded (lower latency)",
                     "detect_language": "Detect the language automatically"
                 },
                 "data_description": {
                     "prompt": "Prompt can be used to improve speech recognition of words or even names.\nYou have to provide a list of words or names separated by a comma \", \".\nExample: `open, close, Chat GPT-3, DALL·E`.\nIt can also contain Home Assistant templates that are rendered before each transcription, so the list can stay in sync with your home automatically, e.g. `'{{ states(''sensor.room_names'') }}, {{ states(''sensor.entity_names'') }}'`.\nUse `'{{ assist_entity_names }}'` to list the names and aliases of every entity exposed to Assist.",
+                    "drop_prompt_echo": "Some models read the prompt back when a recording has no clear speech. With this on, such a transcript counts as no speech: one that starts with a name from the prompt and has three names in a row in the same order as in the prompt. This needs a prompt that is a list. It misses some echoes, it also drops a real command that looks like this, and it does not catch made-up sentences.",
                     "streaming_upload": "Upload the audio to the provider while it is still being recorded instead of after the recording completes. If the provider does not accept streamed uploads, the integration automatically falls back to a buffered upload and remembers not to try again.",
                     "detect_language": "Do not send the language set in Home Assistant, so the model detects the language itself. The languages you can choose in Home Assistant do not change. With some models, silence and noise then come back as no speech instead of made-up text, but a real command may sometimes come back empty."
                 }

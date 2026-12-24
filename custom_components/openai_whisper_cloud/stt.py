@@ -34,6 +34,7 @@ from .client import WhisperTranscriptionClient
 from .const import (
     CONF_BASE_URL,
     CONF_DETECT_LANGUAGE,
+    CONF_DROP_PROMPT_ECHO,
     CONF_FILE_FIELD,
     CONF_PROMPT,
     CONF_PROVIDER_TYPE,
@@ -41,11 +42,13 @@ from .const import (
     CONF_TEMPERATURE,
     DEFAULT_CUSTOM_MODEL,
     DEFAULT_DETECT_LANGUAGE,
+    DEFAULT_DROP_PROMPT_ECHO,
     DEFAULT_PROMPT,
     DEFAULT_STREAMING,
     DEFAULT_TEMPERATURE,
     DOMAIN,
 )
+from .prompt_echo import is_prompt_echo
 from .whisper_provider import (
     ApiStyle,
     WhisperModel,
@@ -202,6 +205,11 @@ async def async_setup_entry(
                     config_entry.options.get(CONF_TEMPERATURE, DEFAULT_TEMPERATURE)
                 ),
                 prompt=config_entry.options.get(CONF_PROMPT, DEFAULT_PROMPT),
+                drop_prompt_echo=bool(
+                    config_entry.options.get(
+                        CONF_DROP_PROMPT_ECHO, DEFAULT_DROP_PROMPT_ECHO
+                    )
+                ),
                 model_name=config_entry.options.get(CONF_MODEL),
                 streaming=bool(
                     config_entry.options.get(CONF_STREAMING, DEFAULT_STREAMING)
@@ -228,6 +236,7 @@ class OpenAIWhisperEntity(SpeechToTextEntity):
         api_key: str,
         temperature: float,
         prompt: str,
+        drop_prompt_echo: bool,
         model_name: str | None,
         streaming: bool,
         detect_language: bool,
@@ -239,6 +248,8 @@ class OpenAIWhisperEntity(SpeechToTextEntity):
         self._api_key = api_key
         self._temperature = temperature
         self._prompt = prompt
+        # A provider that is sent no prompt has nothing to read back.
+        self._drop_prompt_echo = drop_prompt_echo and provider.supports_prompt
         self._streaming = streaming
         # Providers that require a language cannot detect it themselves.
         self._detect_language = detect_language and not provider.requires_language
@@ -376,5 +387,11 @@ class OpenAIWhisperEntity(SpeechToTextEntity):
             self._async_write_activity_state()
         if text is None:
             return SpeechResult("", SpeechResultState.ERROR)
+        if self._drop_prompt_echo and is_prompt_echo(text, prompt):
+            _LOGGER.debug(
+                "Dropped a transcript of %d characters that reads the prompt back",
+                len(text),
+            )
+            return SpeechResult("", SpeechResultState.SUCCESS)
         _LOGGER.debug("Transcription returned %d characters", len(text))
         return SpeechResult(text, SpeechResultState.SUCCESS)

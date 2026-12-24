@@ -35,6 +35,7 @@ from homeassistant.helpers.template import Template, TemplateError, is_template_
 from .const import (
     CONF_BASE_URL,
     CONF_DETECT_LANGUAGE,
+    CONF_DROP_PROMPT_ECHO,
     CONF_FILE_FIELD,
     CONF_PROMPT,
     CONF_PROVIDER_TYPE,
@@ -45,6 +46,7 @@ from .const import (
     DEFAULT_CUSTOM_MODEL,
     DEFAULT_CUSTOM_NAME,
     DEFAULT_DETECT_LANGUAGE,
+    DEFAULT_DROP_PROMPT_ECHO,
     DEFAULT_PROMPT,
     DEFAULT_STREAMING,
     DEFAULT_TEMPERATURE,
@@ -265,6 +267,12 @@ def _options_schema(
                 default=values.get(CONF_PROMPT, DEFAULT_PROMPT),
             )
         ] = PROMPT_SELECTOR
+        schema[
+            vol.Optional(
+                CONF_DROP_PROMPT_ECHO,
+                default=values.get(CONF_DROP_PROMPT_ECHO, DEFAULT_DROP_PROMPT_ECHO),
+            )
+        ] = BooleanSelector()
     if provider.supports_streaming:
         schema[
             vol.Optional(
@@ -305,6 +313,9 @@ def _entry_options(
         )
     if provider.supports_prompt:
         options[CONF_PROMPT] = user_input.get(CONF_PROMPT, DEFAULT_PROMPT)
+        options[CONF_DROP_PROMPT_ECHO] = user_input.get(
+            CONF_DROP_PROMPT_ECHO, DEFAULT_DROP_PROMPT_ECHO
+        )
     if provider.supports_streaming:
         options[CONF_STREAMING] = user_input.get(CONF_STREAMING, DEFAULT_STREAMING)
     if not provider.requires_language:
@@ -596,6 +607,9 @@ class ConfigFlow(ConfigFlow, domain=DOMAIN):
                     CONF_TEMPERATURE, DEFAULT_TEMPERATURE
                 ),
                 CONF_PROMPT: entry.options.get(CONF_PROMPT, DEFAULT_PROMPT),
+                CONF_DROP_PROMPT_ECHO: entry.options.get(
+                    CONF_DROP_PROMPT_ECHO, DEFAULT_DROP_PROMPT_ECHO
+                ),
                 CONF_STREAMING: entry.options.get(CONF_STREAMING, DEFAULT_STREAMING),
                 CONF_DETECT_LANGUAGE: entry.options.get(
                     CONF_DETECT_LANGUAGE, DEFAULT_DETECT_LANGUAGE

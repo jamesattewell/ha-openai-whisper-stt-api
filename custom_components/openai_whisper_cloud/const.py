@@ -11,6 +11,7 @@ CONF_FILE_FIELD: Final = "file_field"
 
 # Options keys
 CONF_DETECT_LANGUAGE: Final = "detect_language"
+CONF_DROP_PROMPT_ECHO: Final = "drop_prompt_echo"
 CONF_PROMPT: Final = "prompt"
 CONF_STREAMING: Final = "streaming_upload"
 CONF_TEMPERATURE: Final = "temperature"
@@ -19,6 +20,7 @@ CONF_TEMPERATURE: Final = "temperature"
 DEFAULT_NAME: Final = "Whisper Cloud"
 DEFAULT_TEMPERATURE: Final = 0.0
 DEFAULT_PROMPT: Final = ""
+DEFAULT_DROP_PROMPT_ECHO: Final = False
 DEFAULT_STREAMING: Final = True
 DEFAULT_DETECT_LANGUAGE: Final = False
 DEFAULT_CUSTOM_NAME: Final = "Custom Whisper"
