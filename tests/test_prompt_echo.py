@@ -79,6 +79,9 @@ PROMPT = (
         ),
         pytest.param("Garage, Bedroom, Dining Room", False, id="not-in-prompt-order"),
         pytest.param("Bedroom, Dining Room", False, id="under-three-items"),
+        pytest.param(
+            "Bedroom. Dining Room. Garage.", False, id="full-stop-does-not-separate"
+        ),
         pytest.param("", False, id="nothing-heard"),
         pytest.param("Office, Study, and Upstairs.", False, id="accepted-miss"),
         pytest.param(
