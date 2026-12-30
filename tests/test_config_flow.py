@@ -488,6 +488,7 @@ async def test_custom_step_success(hass: Any) -> None:
                 "model": "whisper-1",
                 "file_field": "audio_file",
                 "prompt": "hello",
+                "detect_language": True,
             },
         )
     assert result["type"] == FlowResultType.CREATE_ENTRY
@@ -499,7 +500,7 @@ async def test_custom_step_success(hass: Any) -> None:
         CONF_PROMPT: "hello",
         CONF_DROP_PROMPT_ECHO: False,
         CONF_STREAMING: DEFAULT_STREAMING,
-        CONF_DETECT_LANGUAGE: False,
+        CONF_DETECT_LANGUAGE: True,
     }
 
 

@@ -174,11 +174,11 @@ async def test_reconfigure_prefills_and_saves(hass: Any) -> None:
     ):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            {"name": "Detector", "model": "whisper-1", CONF_DETECT_LANGUAGE: True},
+            {"name": "Detector", "model": "whisper-1", CONF_DETECT_LANGUAGE: False},
         )
 
     assert result["reason"] == "reconfigure_successful"
-    assert entry.options[CONF_DETECT_LANGUAGE] is True
+    assert entry.options[CONF_DETECT_LANGUAGE] is False
 
 
 async def test_options_form_prefills(hass: Any) -> None:
