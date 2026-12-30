@@ -718,7 +718,7 @@ async def test_reconfigure_suggested_values(hass: Any) -> None:
 
 
 async def test_options_flow_updates_options(hass: Any) -> None:
-    """The options flow persists model, temperature, prompt, streaming."""
+    """The options flow persists every submitted option."""
     entry = builtin_entry()
     entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
@@ -738,6 +738,7 @@ async def test_options_flow_updates_options(hass: Any) -> None:
             "temperature": 0.3,
             "prompt": VALID_TEMPLATE,
             "streaming_upload": False,
+            "detect_language": True,
         },
     )
     assert result["type"] == FlowResultType.CREATE_ENTRY
@@ -747,7 +748,7 @@ async def test_options_flow_updates_options(hass: Any) -> None:
         CONF_PROMPT: VALID_TEMPLATE,
         CONF_DROP_PROMPT_ECHO: False,
         CONF_STREAMING: False,
-        CONF_DETECT_LANGUAGE: False,
+        CONF_DETECT_LANGUAGE: True,
     }
 
 
