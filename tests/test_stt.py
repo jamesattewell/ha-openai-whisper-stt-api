@@ -243,6 +243,7 @@ def entity(
         "api_key": "k",
         "temperature": 0.0,
         "prompt": "",
+        "drop_prompt_echo": False,
         "model_name": "whisper-1",
         "streaming": True,
         "name": "Whisper",
