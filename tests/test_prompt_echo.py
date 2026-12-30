@@ -79,6 +79,7 @@ PROMPT = (
         ),
         pytest.param("Garage, Bedroom, Dining Room", False, id="not-in-prompt-order"),
         pytest.param("Bedroom, Dining Room", False, id="under-three-items"),
+        pytest.param("Bedroom, Garage, Hallway", False, id="skips-a-name"),
         pytest.param(
             "Bedroom. Dining Room. Garage.", False, id="full-stop-does-not-separate"
         ),
@@ -111,6 +112,12 @@ def test_the_stays_when_it_is_part_of_the_name() -> None:
     """A name that starts with "the" still matches."""
     prompt = "The Den, Hallway, Garage"
     assert is_prompt_echo("The Den, Hallway, Garage", prompt)
+
+
+def test_the_is_ignored_despite_a_name_with_it() -> None:
+    """Another name that starts with "the" does not stop it being dropped."""
+    prompt = "Office, Study, Upstairs, The Office"
+    assert is_prompt_echo("The Office, Study, Upstairs", prompt)
 
 
 def test_digits_tell_names_apart() -> None:
@@ -265,11 +272,11 @@ async def test_reconfigure_prefills_and_saves(hass: Any) -> None:
     ):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            {"name": "Echo", "model": "whisper-1", CONF_DROP_PROMPT_ECHO: True},
+            {"name": "Echo", "model": "whisper-1", CONF_DROP_PROMPT_ECHO: False},
         )
 
     assert result["reason"] == "reconfigure_successful"
-    assert entry.options[CONF_DROP_PROMPT_ECHO] is True
+    assert entry.options[CONF_DROP_PROMPT_ECHO] is False
 
 
 async def test_options_form_prefills(hass: Any) -> None:

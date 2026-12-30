@@ -186,7 +186,7 @@ These are the parameters that you can configure:
 
   The rule:
 
-  1. The prompt and the transcript are split at commas (including `，` and `、`), semicolons, colons and line breaks. Case, spacing and other punctuation are ignored, as is a "the" at the start of the transcript.
+  1. The prompt and the transcript are split at commas (including `，` and `、`), semicolons, colons and line breaks. Case, spacing and other punctuation are ignored. If the transcript starts with "the", its first item is compared both with and without that word.
   2. With fewer than three items on either side, it is not an echo.
   3. It is an echo when three items in a row match three items in a row from the prompt, **and** the transcript starts with an item from the prompt.
 

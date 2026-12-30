@@ -35,16 +35,20 @@ def is_prompt_echo(transcript: str, prompt: str) -> bool:
     starts with a name, while a command starts with other words.
     """
     names = _keys(_SEPARATORS.split(prompt))
-    items = [item for item in _SEPARATORS.split(transcript) if _key(item)]
-    # Models may put "the" before the first name. Keep it when it is part of
-    # the name itself.
-    if items and _key(items[0]) not in names:
-        words = items[0].split()
-        if _key(words[0]) == "the":
-            items[0] = " ".join(words[1:])
-    heard = _keys(items)
-    if not heard or heard[0] not in names:
-        return False
     # With fewer than three items on either side there is nothing to match.
     runs = set(zip(names, names[1:], names[2:], strict=False))
-    return any(run in runs for run in zip(heard, heard[1:], heard[2:], strict=False))
+    items = [item for item in _SEPARATORS.split(transcript) if _key(item)]
+    if not items:
+        return False
+    # Models may put "the" before the first name, but it can also be part of
+    # a name, so try the first item both as heard and without it.
+    readings = [items]
+    words = items[0].split()
+    if _key(words[0]) == "the":
+        readings.append([" ".join(words[1:]), *items[1:]])
+    return any(
+        heard[0] in names
+        and not runs.isdisjoint(zip(heard, heard[1:], heard[2:], strict=False))
+        for heard in map(_keys, readings)
+        if heard
+    )
