@@ -33,12 +33,14 @@ from homeassistant.util import dt as dt_util
 from .client import WhisperTranscriptionClient
 from .const import (
     CONF_BASE_URL,
+    CONF_DETECT_LANGUAGE,
     CONF_FILE_FIELD,
     CONF_PROMPT,
     CONF_PROVIDER_TYPE,
     CONF_STREAMING,
     CONF_TEMPERATURE,
     DEFAULT_CUSTOM_MODEL,
+    DEFAULT_DETECT_LANGUAGE,
     DEFAULT_PROMPT,
     DEFAULT_STREAMING,
     DEFAULT_TEMPERATURE,
@@ -204,6 +206,11 @@ async def async_setup_entry(
                 streaming=bool(
                     config_entry.options.get(CONF_STREAMING, DEFAULT_STREAMING)
                 ),
+                detect_language=bool(
+                    config_entry.options.get(
+                        CONF_DETECT_LANGUAGE, DEFAULT_DETECT_LANGUAGE
+                    )
+                ),
                 name=config_entry.data[CONF_NAME],
                 unique_id=config_entry.entry_id,
             )
@@ -223,6 +230,7 @@ class OpenAIWhisperEntity(SpeechToTextEntity):
         prompt: str,
         model_name: str | None,
         streaming: bool,
+        detect_language: bool,
         name: str,
         unique_id: str,
     ) -> None:
@@ -232,6 +240,8 @@ class OpenAIWhisperEntity(SpeechToTextEntity):
         self._temperature = temperature
         self._prompt = prompt
         self._streaming = streaming
+        # Providers that require a language cannot detect it themselves.
+        self._detect_language = detect_language and not provider.requires_language
         self._model: WhisperModel = provider.get_model(model_name)
         self._attr_name = name
         self._attr_unique_id = unique_id
@@ -347,7 +357,12 @@ class OpenAIWhisperEntity(SpeechToTextEntity):
         self._async_write_activity_state()
         _LOGGER.debug("Processing audio stream: %s", metadata)
         try:
-            language = self._model.resolve_language(metadata.language)
+            # Without a language in the request, the model detects it itself.
+            language = (
+                None
+                if self._detect_language
+                else self._model.resolve_language(metadata.language)
+            )
             prompt = resolve_prompt(self.hass, self._prompt)
             text = await self._get_client().transcribe(
                 language=language,

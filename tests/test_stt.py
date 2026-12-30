@@ -245,6 +245,7 @@ def entity(
         "prompt": "",
         "model_name": "whisper-1",
         "streaming": True,
+        "detect_language": False,
         "name": "Whisper",
         "unique_id": "test-uid",
     }
