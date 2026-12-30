@@ -739,6 +739,7 @@ async def test_options_flow_updates_options(hass: Any) -> None:
             "prompt": VALID_TEMPLATE,
             "streaming_upload": False,
             "detect_language": True,
+            "drop_prompt_echo": True,
         },
     )
     assert result["type"] == FlowResultType.CREATE_ENTRY
@@ -746,7 +747,7 @@ async def test_options_flow_updates_options(hass: Any) -> None:
         CONF_MODEL: "gpt-4o-mini-transcribe",
         CONF_TEMPERATURE: 0.3,
         CONF_PROMPT: VALID_TEMPLATE,
-        CONF_DROP_PROMPT_ECHO: False,
+        CONF_DROP_PROMPT_ECHO: True,
         CONF_STREAMING: False,
         CONF_DETECT_LANGUAGE: True,
     }
